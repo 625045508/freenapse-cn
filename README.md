@@ -34,8 +34,9 @@ DPI、回报率、按键、宏、传感器、电源和灯光设置全部存在�
 | **Viper V3 Pro SE**，有线或经 HyperSpeed 接收器 | 已验证 |
 | **Basilisk V3 Pro**，有线或经 Mouse Dock Pro（13 个按键；暂无灯光） | 已验证 |
 | **Viper V2 Pro**（有线 0x00A5 / 经原装接收器 0x00A6） | 已验证（本分支实测有线行） |
+| **Viper 8KHz**（0x0091，有线，HyperPolling，无电池） | 已验证（本分支实测） |
 | DeathAdder V3 Pro 有线 | 主人正在测试 |
-| DeathAdder V4 Pro、DeathAdder V3、Viper V3 HyperSpeed、Viper Mini SE、Viper 8KHz、Cobra Pro、经 HyperSpeed 接收器的 Basilisk V3 Pro | 已列出，只读，等主人确认后才能写 |
+| DeathAdder V4 Pro、DeathAdder V3、Viper V3 HyperSpeed、Viper Mini SE、Cobra Pro、经 HyperSpeed 接收器的 Basilisk V3 Pro | 已列出，只读，等主人确认后才能写 |
 | 其它任何雷蛇鼠标 | 以只读方式打开 |
 
 - **Viper V2 Pro**（有线 0x00A5 / 接收器 0x00A6）已验证：5 个主键加 DPI 键，滚轮两个方向
@@ -50,6 +51,13 @@ DPI、回报率、按键、宏、传感器、电源和灯光设置全部存在�
 - **Basilisk V3 Pro**（有线 0x00AA）与 **Mouse Dock Pro**（0x00A4）已验证：13 个按键
   （与 Basilisk V3 同一套默认值）、一个配置文件共用三条链路；dock 走 HyperPolling，
   回报率上限 8000 Hz。
+- **Viper 8KHz**（0x0091）由本分支的主人在 2026-11-30 实测并标为已验证：固件 1.0，只用
+  HyperPolling 命令（经典回报率命令被拒，本机报 2000 Hz 起），没有电池、没有角度、没有
+  加速度，两个板载配置；回报率、DPI、DPI 档位与按键改写都能读回。它的侧面按键在硬件上
+  是 `0x04 = forward`、`0x05 = back`，和默认表的叫法相反；`status` 里的「电池：无（有线）」
+  靠新加的 `battery false` 标记跳过休眠与低电量两项，否则一次 `apply` 会被「不支持」打断。
+- 顺带修掉一个中文串外泄：`mouse:` 之后的滚轮名一直是「向上滚动 / 向下滚动」，现在配置值
+  统一回 `scroll-up` / `scroll-down`，只有窗口里的说明文字才显示中文。
 - 调试版新增 `FREENAPSE_TREAT_UNLISTED=1`，把鼠标当成表里没有的型号打开，
   方便在没有那只鼠标时试「未列出」的路径。
 

@@ -75,7 +75,13 @@ macro_rules! spec {
     ($pid:expr, $name:expr, wireless $w:expr, tid $tid:expr, $style:ident, $rates:expr, dpi $dpi:expr, sensor $s:expr, pairing $p:expr, verified $v:expr, acceleration $a:expr, rotation $r:expr) => {
         spec!($pid, $name, wireless $w, tid $tid, $style, $rates, dpi $dpi, sensor $s, pairing $p, verified $v, acceleration $a, rotation $r, buttons BUTTONS)
     };
+    ($pid:expr, $name:expr, wireless $w:expr, tid $tid:expr, $style:ident, $rates:expr, dpi $dpi:expr, sensor $s:expr, pairing $p:expr, verified $v:expr, acceleration $a:expr, rotation $r:expr, battery $batt:expr) => {
+        spec!($pid, $name, wireless $w, tid $tid, $style, $rates, dpi $dpi, sensor $s, pairing $p, verified $v, acceleration $a, rotation $r, buttons BUTTONS, battery $batt)
+    };
     ($pid:expr, $name:expr, wireless $w:expr, tid $tid:expr, $style:ident, $rates:expr, dpi $dpi:expr, sensor $s:expr, pairing $p:expr, verified $v:expr, acceleration $a:expr, rotation $r:expr, buttons $b:expr) => {
+        spec!($pid, $name, wireless $w, tid $tid, $style, $rates, dpi $dpi, sensor $s, pairing $p, verified $v, acceleration $a, rotation $r, buttons $b, battery true)
+    };
+    ($pid:expr, $name:expr, wireless $w:expr, tid $tid:expr, $style:ident, $rates:expr, dpi $dpi:expr, sensor $s:expr, pairing $p:expr, verified $v:expr, acceleration $a:expr, rotation $r:expr, buttons $b:expr, battery $batt:expr) => {
         DeviceSpec {
             product_id: $pid,
             name: Cow::Borrowed($name),
@@ -87,7 +93,7 @@ macro_rules! spec {
             sensor_tracking: $s,
             supports_acceleration: $a,
             supports_rotation: $r,
-            battery: true,
+            battery: $batt,
             lighting: &[],
             config: None,
             pairing: $p,
@@ -133,7 +139,10 @@ pub const DEVICES: &[DeviceSpec] = &[
     spec!(0x00B8, "Razer Viper V3 HyperSpeed", wireless true, tid 0x1f, Classic, RATES_CLASSIC, dpi 30000, sensor false, pairing false, verified false),
     spec!(0x009E, "Razer Viper Mini SE (wired)", wireless false, tid 0x1f, HyperPolling, RATES_HYPERPOLLING_WIRED, dpi 30000, sensor false, pairing false, verified false),
     spec!(0x009F, "Razer Viper Mini SE (wireless)", wireless true, tid 0x1f, HyperPolling, RATES_HYPERPOLLING, dpi 30000, sensor false, pairing true, verified false),
-    spec!(0x0091, "Razer Viper 8KHz", wireless false, tid 0xff, HyperPolling, RATES_VIPER_8K, dpi 20000, sensor false, pairing false, verified false),
+    // Verified by its owner on the cable 2026-11-30 in this branch: firmware 1.0, HyperPolling only
+    // (classic refused), no battery, no angle and no acceleration, two onboard profiles, buttons
+    // and DPI stages read back. Note the side buttons answer 0x04 = forward, 0x05 = back.
+    spec!(0x0091, "Razer Viper 8KHz", wireless false, tid 0xff, HyperPolling, RATES_VIPER_8K, dpi 20000, sensor false, pairing false, verified true, acceleration false, rotation false, battery false),
     spec!(0x00AF, "Razer Cobra Pro (wired)", wireless false, tid 0x1f, Classic, RATES_CLASSIC, dpi 30000, sensor false, pairing false, verified false),
     spec!(0x00B0, "Razer Cobra Pro (wireless)", wireless true, tid 0x1f, Classic, RATES_CLASSIC, dpi 30000, sensor false, pairing false, verified false),
     // The same mouse over its cable (product id from OpenRazer, no probe yet): the same config file.
@@ -492,9 +501,9 @@ impl ButtonFunction {
         let d = &self.0;
         match d[0] {
             0x00 => "禁用".into(),
-            0x01 => format!("鼠标按键 {}", mouse_button_name(d[2])),
+            0x01 => format!("鼠标按键 {}", mouse_button_label(d[2])),
             0x0b => "双击".into(),
-            0x0e => format!("连发 {}，每 {} 毫秒", mouse_button_name(d[2]), u16::from_be_bytes([d[3], d[4]])),
+            0x0e => format!("连发 {}，每 {} 毫秒", mouse_button_label(d[2]), u16::from_be_bytes([d[3], d[4]])),
             0x02 => format!("按键 0x{:02x}（修饰键 0x{:02x}）", d[3], d[2]),
             0x0d => format!("连发按键 0x{:02x}（修饰键 0x{:02x}），每 {} 毫秒", d[3], d[2], u16::from_be_bytes([d[4], d[5]])),
             0x09 => match d[2] {
@@ -552,9 +561,18 @@ pub fn mouse_button_name(code: u8) -> &'static str {
         0x03 => "middle",
         0x04 => "back",
         0x05 => "forward",
+        0x09 => "scroll-up",
+        0x0a => "scroll-down",
+        _ => "?",
+    }
+}
+
+/// The same names for the window: the wheel directions read better in Chinese there.
+pub fn mouse_button_label(code: u8) -> &'static str {
+    match code {
         0x09 => "向上滚动",
         0x0a => "向下滚动",
-        _ => "?",
+        _ => mouse_button_name(code),
     }
 }
 
@@ -1366,8 +1384,9 @@ mod tests {
         // The author's Viper V3 Pro (wired and wireless) and Basilisk V2, the Pro Click V2 Vertical (issue 4)
         // the Basilisk V3 (issue 5), the Viper V3 Pro SE, wired and through its receiver (issue 8),
         // the Basilisk V3 Pro over its cable and the Mouse Dock Pro (issue 9),
-        // and the Viper V2 Pro through its receiver (issue 6).
-        assert_eq!(DEVICES.iter().filter(|d| d.verified).count(), 11);
+        // the Viper V2 Pro through its receiver (issue 6) and over its cable (this branch),
+        // and the Viper 8KHz (this branch).
+        assert_eq!(DEVICES.iter().filter(|d| d.verified).count(), 12);
     }
 
     #[test]
