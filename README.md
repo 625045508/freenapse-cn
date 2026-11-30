@@ -33,14 +33,17 @@ DPI、回报率、按键、宏、传感器、电源和灯光设置全部存在�
 | **Basilisk V3**（13 个按键，含滚轮模式键；暂无灯光） | 已验证 |
 | **Viper V3 Pro SE**，有线或经 HyperSpeed 接收器 | 已验证 |
 | **Basilisk V3 Pro**，有线或经 Mouse Dock Pro（13 个按键；暂无灯光） | 已验证 |
-| **Viper V2 Pro**（经原装接收器） | 已验证 |
+| **Viper V2 Pro**（有线 0x00A5 / 经原装接收器 0x00A6） | 已验证（本分支实测有线行） |
 | DeathAdder V3 Pro 有线 | 主人正在测试 |
-| DeathAdder V4 Pro、DeathAdder V3、Viper V2 Pro 有线、Viper V3 HyperSpeed、Viper Mini SE、Viper 8KHz、Cobra Pro、经 HyperSpeed 接收器的 Basilisk V3 Pro | 已列出，只读，等主人确认后才能写 |
+| DeathAdder V4 Pro、DeathAdder V3、Viper V3 HyperSpeed、Viper Mini SE、Viper 8KHz、Cobra Pro、经 HyperSpeed 接收器的 Basilisk V3 Pro | 已列出，只读，等主人确认后才能写 |
 | 其它任何雷蛇鼠标 | 以只读方式打开 |
 
-- **Viper V2 Pro**（接收器 0x00A6）已验证：5 个主键加 DPI 键，滚轮两个方向不参与分配，
-  Hypershift 层还没人试；未验证的有线行（0x00A5）沿用同一套按键表。另外，未验证的型号
-  拒绝读取加速度时不再中断整次写入，其余设置照常下发。
+- **Viper V2 Pro**（有线 0x00A5 / 接收器 0x00A6）已验证：5 个主键加 DPI 键，滚轮两个方向
+  不参与分配。上游只验证了接收器那一行；有线行由本分支的主人在 2026-11-30 接线上实测：
+  `probe` 应答与接收器一致（固件 2.1、加速度与角度被拒、6 个按键、1 个板载配置），
+  回报率改 500 Hz、`back` 改 `key:f13`、DPI 档位改 800/1600 都能读回，随后已还原。
+  Hypershift 层是本机唯一没写过的部分。另外，未验证的型号拒绝读取加速度时不再中断整次
+  写入，其余设置照常下发。
 - **Viper V3 Pro SE**（有线 0x00DE / 接收器 0x00DF）进入已验证列表：两行都是经典回报率
   命令，角度与动态灵敏度可读，8 个按键，一个板载配置；传感器跟踪写入还没人试过，
   所以那一页仍然关闭。
