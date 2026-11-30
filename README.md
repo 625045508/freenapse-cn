@@ -9,7 +9,7 @@
 DPI、回报率、按键、宏、传感器、电源和灯光设置全部存在鼠标自己的板载内存里。
 
 本仓库是 [MatthewSaintBull/freenapse](https://github.com/MatthewSaintBull/freenapse) 的
-**简体中文分支**（基于上游 v0.5.3，界面与提示全部汉化，逻辑与协议未改动）。
+**简体中文分支**（基于上游 v0.5.4，界面与提示全部汉化，逻辑与协议未改动）。
 原版说明见 [README.en.md](README.en.md)。
 
 汉化工作由 **DeepSeek Harness** 完成：用它的代码工具链对全部 Rust 字符串字面量做了精确替换（931 处，
@@ -19,12 +19,28 @@ DPI、回报率、按键、宏、传感器、电源和灯光设置全部存在�
 
 ### 与上游同步
 
-当前版本 **0.5.3**，对应上游 `MatthewSaintBull/freenapse` 的 `7b00013`（0.5.3 发布提交）。
+当前版本 **0.5.4**，对应上游 `MatthewSaintBull/freenapse` 的 `e52a9e9`（0.5.4 打包清单提交）。
 上游仓库已作为 `upstream` 远端接在本仓库历史里，以后的同步就是
 `git fetch upstream && git merge upstream/main`。
 
-0.5.3 相对 0.5.1 的内容（设备表部分已同步并汉化）：
+0.5.4 相对 0.5.1 的内容（设备表部分已同步并汉化）：
 
+| 鼠标 | 状态 |
+|---|---|
+| **Viper V3 Pro**，有线或经 HyperSpeed / HyperPolling 接收器 | 已验证 |
+| **Basilisk V2**（13 个按键全部可改、板载宏、logo 与滚轮灯光） | 已验证 |
+| **Pro Click V2 Vertical**（经 HyperSpeed 接收器） | 已验证 |
+| **Basilisk V3**（13 个按键，含滚轮模式键；暂无灯光） | 已验证 |
+| **Viper V3 Pro SE**，有线或经 HyperSpeed 接收器 | 已验证 |
+| **Basilisk V3 Pro**，有线或经 Mouse Dock Pro（13 个按键；暂无灯光） | 已验证 |
+| **Viper V2 Pro**（经原装接收器） | 已验证 |
+| DeathAdder V3 Pro 有线 | 主人正在测试 |
+| DeathAdder V4 Pro、DeathAdder V3、Viper V2 Pro 有线、Viper V3 HyperSpeed、Viper Mini SE、Viper 8KHz、Cobra Pro、经 HyperSpeed 接收器的 Basilisk V3 Pro | 已列出，只读，等主人确认后才能写 |
+| 其它任何雷蛇鼠标 | 以只读方式打开 |
+
+- **Viper V2 Pro**（接收器 0x00A6）已验证：5 个主键加 DPI 键，滚轮两个方向不参与分配，
+  Hypershift 层还没人试；未验证的有线行（0x00A5）沿用同一套按键表。另外，未验证的型号
+  拒绝读取加速度时不再中断整次写入，其余设置照常下发。
 - **Viper V3 Pro SE**（有线 0x00DE / 接收器 0x00DF）进入已验证列表：两行都是经典回报率
   命令，角度与动态灵敏度可读，8 个按键，一个板载配置；传感器跟踪写入还没人试过，
   所以那一页仍然关闭。
@@ -48,7 +64,7 @@ CI（`.github/workflows/ci.yml`）只做 `cargo fmt --check`、`clippy -D warnin
 ## 直接使用（免安装）
 
 0. 从 [Releases](https://github.com/625045508/freenapse-cn/releases) 下载
-   `freenapse-cn-0.5.3.exe`（约 1.2 MB），需要的话改名成 `freenapse.exe`。
+   `freenapse-cn-0.5.4.exe`（约 1.2 MB），需要的话改名成 `freenapse.exe`。
 1. 把它放到一个固定目录，例如 `C:\Tools\freenapse\`。
 2. 双击运行：默认在托盘里常驻，右键托盘图标就有菜单；想看设置窗口，点菜单里的
    **设置…**，或者用命令行 `freenapse.exe ui`。
