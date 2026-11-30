@@ -157,6 +157,17 @@ fn accel_differs(mouse: &Mouse, cfg: &Config) -> Result<bool> {
 pub fn apply(mouse: &Mouse, cfg: &Config, polling_rate: u16) -> Result<Vec<String>> {
     let mut changes = Vec::new();
     let spec = mouse.spec();
+    // A config carried over from another mouse may name a rate this one cannot do (a
+    // HyperPolling row's 2000 Hz on a classic one). Clamp it: one unsupported field
+    // must not stop the buttons and everything else from being written.
+    let mut cfg = cfg.clone();
+    let nearest = |want: u16| spec.polling_rates.iter().copied().min_by_key(|r| r.abs_diff(want)).unwrap_or(1000);
+    if !spec.polling_rates.contains(&cfg.polling.rate) {
+        let near = nearest(cfg.polling.rate);
+        changes.push(format!("回报率 {} Hz 这只鼠标不支持，改用 {} Hz", cfg.polling.rate, near));
+        cfg.polling.rate = near;
+    }
+    let polling_rate = if spec.polling_rates.contains(&polling_rate) { polling_rate } else { cfg.polling.rate };
     cfg.validate_for(spec).map_err(HidError::Invalid)?;
 
     // Everything profile-bound below (buttons, acceleration) goes to this profile.
@@ -214,7 +225,7 @@ pub fn apply(mouse: &Mouse, cfg: &Config, polling_rate: u16) -> Result<Vec<Strin
     // An unverified row claims acceleration by default: a mouse that refuses the
     // getter has none, and the rest of the config is still applied.
     let accel_changed = spec.supports_acceleration
-        && match accel_differs(mouse, cfg) {
+        && match accel_differs(mouse, &cfg) {
             Err(HidError::Status(Status::Failure | Status::NotSupported)) if !spec.verified => false,
             r => r?,
         };
@@ -245,8 +256,8 @@ pub fn apply(mouse: &Mouse, cfg: &Config, polling_rate: u16) -> Result<Vec<Strin
         changes.push(format!("dongle led -> {}", cfg.dongle.led));
     }
 
-    changes.extend(apply_lighting(mouse, cfg)?);
-    changes.extend(apply_macros(mouse, cfg)?);
+    changes.extend(apply_lighting(mouse, &cfg)?);
+    changes.extend(apply_macros(mouse, &cfg)?);
 
     // Every button of both layers: a key missing from [buttons] means its default function.
     let onboard = mouse.macro_support()?;
