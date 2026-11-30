@@ -78,6 +78,9 @@ macro_rules! spec {
     ($pid:expr, $name:expr, wireless $w:expr, tid $tid:expr, $style:ident, $rates:expr, dpi $dpi:expr, sensor $s:expr, pairing $p:expr, verified $v:expr, acceleration $a:expr, rotation $r:expr, battery $batt:expr) => {
         spec!($pid, $name, wireless $w, tid $tid, $style, $rates, dpi $dpi, sensor $s, pairing $p, verified $v, acceleration $a, rotation $r, buttons BUTTONS, battery $batt)
     };
+    ($pid:expr, $name:expr, wireless $w:expr, tid $tid:expr, $style:ident, $rates:expr, dpi $dpi:expr, sensor $s:expr, pairing $p:expr, verified $v:expr, acceleration $a:expr, rotation $r:expr, battery $batt:expr, buttons $b:expr) => {
+        spec!($pid, $name, wireless $w, tid $tid, $style, $rates, dpi $dpi, sensor $s, pairing $p, verified $v, acceleration $a, rotation $r, buttons $b, battery $batt)
+    };
     ($pid:expr, $name:expr, wireless $w:expr, tid $tid:expr, $style:ident, $rates:expr, dpi $dpi:expr, sensor $s:expr, pairing $p:expr, verified $v:expr, acceleration $a:expr, rotation $r:expr, buttons $b:expr) => {
         spec!($pid, $name, wireless $w, tid $tid, $style, $rates, dpi $dpi, sensor $s, pairing $p, verified $v, acceleration $a, rotation $r, buttons $b, battery true)
     };
@@ -142,7 +145,7 @@ pub const DEVICES: &[DeviceSpec] = &[
     // Verified by its owner on the cable 2026-11-30 in this branch: firmware 1.0, HyperPolling only
     // (classic refused), no battery, no angle and no acceleration, two onboard profiles, buttons
     // and DPI stages read back. Note the side buttons answer 0x04 = forward, 0x05 = back.
-    spec!(0x0091, "Razer Viper 8KHz", wireless false, tid 0xff, HyperPolling, RATES_VIPER_8K, dpi 20000, sensor false, pairing false, verified true, acceleration false, rotation false, battery false),
+    spec!(0x0091, "Razer Viper 8KHz", wireless false, tid 0xff, HyperPolling, RATES_VIPER_8K, dpi 20000, sensor false, pairing false, verified true, acceleration false, rotation false, battery false, buttons VIPER_8K_BUTTONS),
     spec!(0x00AF, "Razer Cobra Pro (wired)", wireless false, tid 0x1f, Classic, RATES_CLASSIC, dpi 30000, sensor false, pairing false, verified false),
     spec!(0x00B0, "Razer Cobra Pro (wireless)", wireless true, tid 0x1f, Classic, RATES_CLASSIC, dpi 30000, sensor false, pairing false, verified false),
     // The same mouse over its cable (product id from OpenRazer, no probe yet): the same config file.
@@ -669,7 +672,24 @@ pub const VIPER_V2_PRO_BUTTONS: &[PhysicalButton] = &[
     PhysicalButton { name: "dpi", code: 0x60, default: ButtonFunction([0x06, 1, 0x06, 0, 0, 0, 0]) },
 ];
 
-const BUTTON_LISTS: [&[PhysicalButton]; 4] = [BUTTONS, BASILISK_V2_BUTTONS, BASILISK_V3_BUTTONS, VIPER_V2_PRO_BUTTONS];
+/// The Viper 8KHz: the five clicks, the wheel, the DPI button and the two right-flank
+/// buttons the stock firmware binds to the volume keys (codes 0x06 and 0x07, both read
+/// back as media 0x00ea and 0x00e9). Those two answer get and set over the cable, so they
+/// are assignable here; "default" puts the volume bindings back.
+pub const VIPER_8K_BUTTONS: &[PhysicalButton] = &[
+    clicks("left", 0x01),
+    clicks("right", 0x02),
+    clicks("middle", 0x03),
+    clicks("back", 0x04),
+    clicks("forward", 0x05),
+    clicks("scroll-up", 0x09),
+    clicks("scroll-down", 0x0a),
+    PhysicalButton { name: "side-1", code: 0x06, default: ButtonFunction([0x0a, 2, 0x00, 0xea, 0, 0, 0]) },
+    PhysicalButton { name: "side-2", code: 0x07, default: ButtonFunction([0x0a, 2, 0x00, 0xe9, 0, 0, 0]) },
+    PhysicalButton { name: "dpi", code: 0x60, default: ButtonFunction([0x06, 1, 0x06, 0, 0, 0, 0]) },
+];
+
+const BUTTON_LISTS: [&[PhysicalButton]; 5] = [BUTTONS, BASILISK_V2_BUTTONS, BASILISK_V3_BUTTONS, VIPER_V2_PRO_BUTTONS, VIPER_8K_BUTTONS];
 
 /// A physical button by config name, on any mouse in the table.
 pub fn physical_button(name: &str) -> Option<&'static PhysicalButton> {

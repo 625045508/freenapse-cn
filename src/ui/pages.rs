@@ -1045,6 +1045,8 @@ fn pretty_button(name: &str) -> String {
         "clutch" => "按住切换灵敏度",
         "profile" => "配置按键",
         "scroll-mode" => "滚轮模式按键",
+        "side-1" => "右上侧键",
+        "side-2" => "右下侧键",
         other => other,
     }
     .to_string()
@@ -1681,6 +1683,9 @@ fn extra_shapes(g: &MouseGeom, buttons: &[crate::device::PhysicalButton]) -> Vec
         ("dpi-up", (g.cx - dpi_w / 2, g.top + g.h * 32 / 100, dpi_w, dpi_h)),
         ("dpi-down", (g.cx - dpi_w / 2, g.top + g.h * 37 / 100, dpi_w, dpi_h)),
         ("clutch", (l - 12, g.top + g.h * 62 / 100, 16, g.h * 8 / 100)),
+        // The two right-flank buttons the Viper 8KHz keeps under the volume bindings.
+        ("side-1", (g.cx + g.w / 2 - 16, g.top + g.h * 44 / 100, 12, g.h * 6 / 100)),
+        ("side-2", (g.cx + g.w / 2 - 16, g.top + g.h * 53 / 100, 12, g.h * 6 / 100)),
     ]
 }
 
