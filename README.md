@@ -9,7 +9,7 @@
 DPI、回报率、按键、宏、传感器、电源和灯光设置全部存在鼠标自己的板载内存里。
 
 本仓库是 [MatthewSaintBull/freenapse](https://github.com/MatthewSaintBull/freenapse) 的
-**简体中文分支**（基于上游 v0.5.4，界面与提示全部汉化，逻辑与协议未改动）。
+**简体中文分支**（基于上游 v0.5.5，界面与提示全部汉化，逻辑与协议未改动）。
 原版说明见 [README.en.md](README.en.md)。
 
 汉化工作由 **DeepSeek Harness** 完成：用它的代码工具链对全部 Rust 字符串字面量做了精确替换（931 处，
@@ -19,11 +19,11 @@ DPI、回报率、按键、宏、传感器、电源和灯光设置全部存在�
 
 ### 与上游同步
 
-当前版本 **0.5.4**，对应上游 `MatthewSaintBull/freenapse` 的 `e52a9e9`（0.5.4 打包清单提交）。
+当前版本 **0.5.5**，对应上游 `MatthewSaintBull/freenapse` 的 `7be700c`（0.5.5 打包清单提交）。
 上游仓库已作为 `upstream` 远端接在本仓库历史里，以后的同步就是
 `git fetch upstream && git merge upstream/main`。
 
-0.5.4 相对 0.5.1 的内容（设备表部分已同步并汉化）：
+0.5.5 相对 0.5.1 的内容（设备表部分已同步并汉化）：
 
 | 鼠标 | 状态 |
 |---|---|
@@ -33,33 +33,32 @@ DPI、回报率、按键、宏、传感器、电源和灯光设置全部存在�
 | **Basilisk V3**（13 个按键，含滚轮模式键；暂无灯光） | 已验证 |
 | **Viper V3 Pro SE**，有线或经 HyperSpeed 接收器 | 已验证 |
 | **Basilisk V3 Pro**，有线或经 Mouse Dock Pro（13 个按键；暂无灯光） | 已验证 |
-| **Viper V2 Pro**（有线 0x00A5 / 经原装接收器 0x00A6） | 已验证（本分支实测有线行） |
-| **Viper 8KHz**（0x0091，有线，HyperPolling，无电池） | 已验证（本分支实测） |
+| **Viper V2 Pro**（有线 0x00A5 / 经原装接收器 0x00A6） | 已验证 |
+| **Viper 8KHz**（0x0091，有线，HyperPolling，无电池；右侧两颗侧键可改） | 已验证 |
 | DeathAdder V3 Pro 有线 | 主人正在测试 |
 | DeathAdder V4 Pro、DeathAdder V3、Viper V3 HyperSpeed、Viper Mini SE、Cobra Pro、经 HyperSpeed 接收器的 Basilisk V3 Pro | 已列出，只读，等主人确认后才能写 |
 | 其它任何雷蛇鼠标 | 以只读方式打开 |
 
-- **Viper V2 Pro**（有线 0x00A5 / 接收器 0x00A6）已验证：5 个主键加 DPI 键，滚轮两个方向
-  不参与分配。上游只验证了接收器那一行；有线行由本分支的主人在 2026-11-30 接线上实测：
-  `probe` 应答与接收器一致（固件 2.1、加速度与角度被拒、6 个按键、1 个板载配置），
-  回报率改 500 Hz、`back` 改 `key:f13`、DPI 档位改 800/1600 都能读回，随后已还原。
-  Hypershift 层是本机唯一没写过的部分。另外，未验证的型号拒绝读取加速度时不再中断整次
-  写入，其余设置照常下发。
+- **Viper V2 Pro**（有线 0x00A5 / 接收器 0x00A6）两行都已验证：5 个主键加 DPI 键，滚轮两个方向
+  不参与分配。接线那行是 2026-11-30 在线上实测后标上来的（上游 issue 13）：`probe` 应答与
+  接收器一致（固件 2.1、加速度与角度被拒、6 个按键、1 个板载配置），回报率、`back` 键与
+  DPI 档位都能写入读回。Hypershift 层写入、宏与配对没试过。另外，未验证的型号拒绝读取
+  加速度时不再中断整次写入，其余设置照常下发。
 - **Viper V3 Pro SE**（有线 0x00DE / 接收器 0x00DF）进入已验证列表：两行都是经典回报率
   命令，角度与动态灵敏度可读，8 个按键，一个板载配置；传感器跟踪写入还没人试过，
   所以那一页仍然关闭。
 - **Basilisk V3 Pro**（有线 0x00AA）与 **Mouse Dock Pro**（0x00A4）已验证：13 个按键
   （与 Basilisk V3 同一套默认值）、一个配置文件共用三条链路；dock 走 HyperPolling，
   回报率上限 8000 Hz。
-- **Viper 8KHz**（0x0091）由本分支的主人在 2026-11-30 实测并标为已验证：固件 1.0，只用
-  HyperPolling 命令（经典回报率命令被拒，本机报 2000 Hz 起），没有电池、没有角度、没有
-  加速度，两个板载配置；回报率、DPI、DPI 档位与按键改写都能读回。它的侧面按键在硬件上
-  是 `0x04 = forward`、`0x05 = back`，和默认表的叫法相反；`status` 里的「电池：无（有线）」
-  靠新加的 `battery false` 标记跳过休眠与低电量两项，否则一次 `apply` 会被「不支持」打断。
-- 同一只是鼠标右侧那两颗出厂绑成音量加减的按键：固件把它们放在 `0x06`（音量减，媒体码
-  `0x00ea`）和 `0x07`（音量加，`0x00e9`），原来的表里没有，所以谁也改不了。本分支把它们加进
-  `VIPER_8K_BUTTONS`，在自定义页显示为「右上侧键 / 右下侧键」，可以改成任意按键、宏或程序；
-  `default` 会把音量加减写回去。
+- **Viper 8KHz**（0x0091）已验证（2026-11-30 线上实测，上游 issue 14）：固件 1.0，只用
+  HyperPolling 命令（经典回报率命令被拒），没有电池、没有角度、没有加速度，两个板载配置；
+  回报率、DPI、DPI 档位与按键改写都能读回。纯有线型号没有电池，`status` 与 `apply` 因此
+  跳过电池、休眠与低电量三项（`battery false`，按上游写法用 `DeviceSpec { ..spec!(…) }`
+  覆盖字段），否则一次 `apply` 会被「不支持」打断。
+- Viper 8KHz 右侧那两颗按键（固件里是 `0x06` / `0x07`）原先不在表里，谁也改不了；现在它们是
+  `VIPER_8K_BUTTONS` 里的 `right-front` / `right-rear`，窗口上叫「右前侧键 / 右后侧键」，可以改成
+  任意按键、宏或程序。这两颗出厂绑定是「后退 / 前进」（与 `0x04` / `0x05` 同功能），`default`
+  会写回后退/前进；早前的说明写成音量加减，那是把本人的雷云设置当成了出厂值。
 - 顺带修掉一个中文串外泄：`mouse:` 之后的滚轮名一直是「向上滚动 / 向下滚动」，现在配置值
   统一回 `scroll-up` / `scroll-down`，只有窗口里的说明文字才显示中文。
 - 调试版新增 `FREENAPSE_TREAT_UNLISTED=1`，把鼠标当成表里没有的型号打开，
@@ -79,7 +78,7 @@ CI（`.github/workflows/ci.yml`）只做 `cargo fmt --check`、`clippy -D warnin
 ## 直接使用（免安装）
 
 0. 从 [Releases](https://github.com/625045508/freenapse-cn/releases) 下载
-   `freenapse-cn-0.5.4.exe`（约 1.2 MB），需要的话改名成 `freenapse.exe`。
+   `freenapse-cn-0.5.5.exe`（约 1.2 MB），需要的话改名成 `freenapse.exe`。
 1. 把它放到一个固定目录，例如 `C:\Tools\freenapse\`。
 2. 双击运行：默认在托盘里常驻，右键托盘图标就有菜单；想看设置窗口，点菜单里的
    **设置…**，或者用命令行 `freenapse.exe ui`。

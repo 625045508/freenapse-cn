@@ -128,20 +128,15 @@ pub const DEVICES: &[DeviceSpec] = &[
     // From its owner's probe through the bundled receiver (issue 6, firmware 2.1): the acceleration and
     // angle getters answer Failure, no macro memory, one onboard profile, the wheel is not assignable.
     // That owner confirmed DPI stages, polling, idle sleep, the low-battery threshold and a button
-    // assignment through the receiver; the Hypershift layer was not tried. The cable row follows the
-    // receiver's and has not been probed.
-    // The cable row, verified by its owner over the cable 2026-11-30 in this branch: `freenapse probe`
-    // answers like the receiver's (firmware 2.1, acceleration and angle refused, six buttons, one
-    // onboard profile), and polling 500 Hz, `back` = key:f13 and the DPI stages 800/1600 all read
-    // back, then were restored. Upstream still lists this row as unverified.
+    // assignment through the receiver; the Hypershift layer was not tried. The cable row was probed
+    // over the cable (issue 13): same transaction id 0x1f, firmware 2.1, and the owner confirmed
+    // polling, DPI stages and a normal-layer button assignment there too; a Hypershift write, macros
+    // and pairing were not tried.
     spec!(0x00A5, "Razer Viper V2 Pro (wired)", wireless false, tid 0x1f, Classic, RATES_CLASSIC, dpi 30000, sensor false, pairing false, verified true, acceleration false, rotation false, buttons VIPER_V2_PRO_BUTTONS),
     spec!(0x00A6, "Razer Viper V2 Pro (wireless)", wireless true, tid 0x1f, Classic, RATES_CLASSIC, dpi 30000, sensor false, pairing false, verified true, acceleration false, rotation false, buttons VIPER_V2_PRO_BUTTONS),
     spec!(0x00B8, "Razer Viper V3 HyperSpeed", wireless true, tid 0x1f, Classic, RATES_CLASSIC, dpi 30000, sensor false, pairing false, verified false),
     spec!(0x009E, "Razer Viper Mini SE (wired)", wireless false, tid 0x1f, HyperPolling, RATES_HYPERPOLLING_WIRED, dpi 30000, sensor false, pairing false, verified false),
     spec!(0x009F, "Razer Viper Mini SE (wireless)", wireless true, tid 0x1f, HyperPolling, RATES_HYPERPOLLING, dpi 30000, sensor false, pairing true, verified false),
-    // Verified by its owner on the cable 2026-11-30 in this branch: firmware 1.0, HyperPolling only
-    // (classic refused), no battery, no angle and no acceleration, two onboard profiles, buttons
-    // and DPI stages read back. Note the side buttons answer 0x04 = forward, 0x05 = back.
     // Wired only: no battery, so no idle sleep or low-battery mode either.
     DeviceSpec {
         battery: false,
@@ -676,7 +671,7 @@ pub const VIPER_V2_PRO_BUTTONS: &[PhysicalButton] = &[
 /// The Viper 8KHz: the five clicks, the wheel, the DPI button and the two right-flank
 /// buttons (codes 0x06 and 0x07). Out of the box those two repeat back and forward, the
 /// same two functions as 0x04 and 0x05; they answer get and set over the cable, so they
-/// are assignable here and "default" puts the back/forward bindings back.
+/// are assignable here, and "default" puts the back/forward bindings back.
 pub const VIPER_8K_BUTTONS: &[PhysicalButton] = &[
     clicks("left", 0x01),
     clicks("right", 0x02),
@@ -1345,15 +1340,24 @@ mod tests {
         assert_eq!(&BASILISK_V2_BUTTONS[..7], &BUTTONS[..7], "图形和配置都要求前面是那七个按键");
         assert_eq!(&BASILISK_V3_BUTTONS[..7], &BUTTONS[..7]);
         // The Viper V2 Pro (issue 6): no assignable wheel, so the five clicks and the DPI button;
-        // verified through its receiver only.
+        // verified through its receiver and over its cable (issue 13).
         assert_eq!(&VIPER_V2_PRO_BUTTONS[..5], &BUTTONS[..5], "the art expects the five clicks first");
         assert!(VIPER_V2_PRO_BUTTONS.iter().all(|b| b.name != "scroll-up" && b.name != "scroll-down"));
         let (cable, receiver) = (DeviceSpec::find(0x00A5).unwrap(), DeviceSpec::find(0x00A6).unwrap());
-        // Verified here over the cable too (see the table row); upstream has only the receiver row.
         assert!(receiver.verified && cable.verified);
         for p in [cable, receiver] {
             assert!(!p.supports_acceleration && !p.supports_rotation, "{}", p.name);
             assert_eq!(p.buttons, VIPER_V2_PRO_BUTTONS, "{}", p.name);
+        }
+        // The Viper 8KHz (issue 14): wired only, no battery, no sensor page; the seven clicks first,
+        // then the two right-flank buttons, which ship as back and forward, and the DPI button.
+        let v8k = DeviceSpec::find(0x0091).unwrap();
+        assert!(v8k.verified && !v8k.wireless && !v8k.battery && !v8k.supports_acceleration && !v8k.supports_rotation);
+        assert_eq!((v8k.dpi_max, v8k.polling, v8k.buttons), (20000, PollingStyle::HyperPolling, VIPER_8K_BUTTONS));
+        assert_eq!(&VIPER_8K_BUTTONS[..7], &BUTTONS[..7], "the art and the config expect the seven clicks first");
+        assert_eq!(VIPER_8K_BUTTONS.len(), 10);
+        for (flank, side) in [("right-front", "back"), ("right-rear", "forward")] {
+            assert_eq!(physical_button(flank).unwrap().default, physical_button(side).unwrap().default, "{flank}");
         }
         // The Basilisk V3 (issue 5): listed from a probe, writes confirmed by its owner.
         let v3 = DeviceSpec::find(0x0099).unwrap();
@@ -1405,8 +1409,8 @@ mod tests {
         // The author's Viper V3 Pro (wired and wireless) and Basilisk V2, the Pro Click V2 Vertical (issue 4)
         // the Basilisk V3 (issue 5), the Viper V3 Pro SE, wired and through its receiver (issue 8),
         // the Basilisk V3 Pro over its cable and the Mouse Dock Pro (issue 9),
-        // the Viper V2 Pro through its receiver (issue 6) and over its cable (this branch),
-        // and the Viper 8KHz (this branch).
+        // the Viper V2 Pro through its receiver (issue 6) and over its cable (issue 13),
+        // and the Viper 8KHz (issue 14).
         assert_eq!(DEVICES.iter().filter(|d| d.verified).count(), 12);
     }
 
