@@ -1796,8 +1796,8 @@ pub unsafe fn draw_mouse(ui: &Ui, dc: HDC, r: &RECT, highlight: usize, regions: 
     // With buttons on the right flank the right click's label moves up, level with the left click's,
     // and the flank's labels mirror Forward and Back.
     let flank = ui.buttons().iter().any(|b| b.name == "right-front" || b.name == "right-rear");
-    label(1, "Right click", POINT { x: dx(rt - 6), y: dy(g.top + g.h * if flank { 24 } else { 38 } / 100) }, false);
-    for (name, text_, frac) in [("right-front", "Right front", 40), ("right-rear", "Right rear", 54)] {
+    label(1, "右键单击", POINT { x: dx(rt - 6), y: dy(g.top + g.h * if flank { 24 } else { 38 } / 100) }, false);
+    for (name, text_, frac) in [("right-front", "右前侧键", 40), ("right-rear", "右后侧键", 54)] {
         if let Some(i) = ui.buttons().iter().position(|b| b.name == name) {
             label(i, text_, POINT { x: dx(rt + 4), y: dy(g.top + g.h * frac / 100) }, false);
         }
